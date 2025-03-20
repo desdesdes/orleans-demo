@@ -1,0 +1,13 @@
+services:
+  orleans-client:
+    image: orleans-client
+    build:
+      context: ./src/OrleansClient/
+      dockerfile: Dockerfile
+    depends_on:
+      - orleans-silo
+  orleans-silo:
+    image: orleans-silo
+    build:
+      context: ./src/OrleansSilo/
+      dockerfile: Dockerfile
