@@ -3,6 +3,8 @@ using Orleans.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Orleans.Configuration;
+using OrleansSilo;
+using System.Diagnostics;
 
 namespace OrleansClient;
 
@@ -10,8 +12,11 @@ internal class Program
 {
     static async Task Main(string[] args)
     {
-        Console.WriteLine("Hit enter to start");
-        Console.ReadLine();
+        if (Debugger.IsAttached)
+        {
+            Console.WriteLine("Hit enter to start");
+            Console.ReadLine();
+        }
 
         const string connectionString = "DefaultEndpointsProtocol=https;AccountName=bvrorleansdemo;AccountKey=SjrPOPRgPrfFZQRCak9No1ddRPzkREdzEfoNhH/5DO4ovmyJ82/icSSeahuvfkP//HWCDEU71Tmp+AStneC9QQ==;EndpointSuffix=core.windows.net";
 
