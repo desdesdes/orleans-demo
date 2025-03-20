@@ -1,22 +1,42 @@
-﻿using Orleans;
+﻿using Microsoft.Extensions.Logging;
+using Orleans;
+using Orleans.Placement;
 using OrleansGrainInterface;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace OrleansGrains;
 
+[Immovable]
+[KeepAlive]
 public class ProfitImmovableState : Grain, IProfitImmovableState
 {
-    public Task<string> GetData()
+    public ProfitImmovableState(ILogger<ProfitImmovableState> logger)
     {
-        throw new NotImplementedException();
+        _logger = logger;
     }
 
-    public Task SetData(string name)
+    string? _state;
+    private readonly ILogger _logger;
+
+    public Task<string?> GetData()
     {
-        throw new NotImplementedException();
+        return Task.FromResult(_state);
+    }
+
+    public Task SetData(string? state)
+    {
+        _state = state;
+        return Task.CompletedTask;
+    }
+
+    public override Task OnActivateAsync(CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Grain activated: {GrainKey}", this.GetPrimaryKey());
+        return base.OnActivateAsync(cancellationToken);
+    }
+
+    public override Task OnDeactivateAsync(DeactivationReason reason, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Grain deactivated: {GrainKey}, {Reason}", this.GetPrimaryKey(), reason);
+        return base.OnDeactivateAsync(reason, cancellationToken);
     }
 }

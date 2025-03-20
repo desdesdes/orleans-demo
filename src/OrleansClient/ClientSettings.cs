@@ -1,6 +1,10 @@
-﻿namespace OrleansClient;
+﻿using OrleansGrainInterface;
+
+namespace OrleansClient;
 
 class ClientSettings
 {
-    public bool UseLocalhostClustering { get; set; }
+    public ClusteringType ClusteringType { get; set; }
+    public string? AzureStorageConnectionString { get; set; }
+    public string? MsSqlConnectionString { get; set; }
 }

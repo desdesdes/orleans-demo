@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Orleans.Configuration;
-using Orleans.Hosting;
 
 namespace OrleansSilo;
 
@@ -10,8 +9,6 @@ internal class Program
 {
     static async Task Main(string[] args)
     {
-        const string connectionString = "DefaultEndpointsProtocol=https;AccountName=bvrorleansdemo;AccountKey=SjrPOPRgPrfFZQRCak9No1ddRPzkREdzEfoNhH/5DO4ovmyJ82/icSSeahuvfkP//HWCDEU71Tmp+AStneC9QQ==;EndpointSuffix=core.windows.net";
-
         var builder = Host.CreateApplicationBuilder(args);
 
         builder.Services.Configure<ServerSettings>(builder.Configuration);
@@ -19,25 +16,42 @@ internal class Program
 
         builder.UseOrleans(siloBuilder =>
         {
-            if (settings.UseLocalhostClustering)
+            siloBuilder.Configure<ClusterOptions>(options =>
             {
-                siloBuilder.UseLocalhostClustering();
+                options.ClusterId = "my-first-cluster";
+                options.ServiceId = "SampleApp";
+            });
+
+            siloBuilder.AddActivityPropagation();
+            siloBuilder.ConfigureEndpoints(siloPort: 11111, gatewayPort: 10400);
+
+            siloBuilder.Configure<GrainCollectionOptions>(options =>
+            {
+                // Set the value of CollectionAge to 1 minutes for all grain
+                options.CollectionAge = TimeSpan.FromMinutes(2);
+
+                //// Override the value of CollectionAge to 5 minutes for MyGrainImplementation
+                //options.ClassSpecificCollectionAge[typeof(MyGrainImplementation).FullName] =
+                //    TimeSpan.FromMinutes(5);
+            });
+
+            if (settings.ClusteringType == OrleansGrainInterface.ClusteringType.MsSql)
+            {
+                siloBuilder.UseAdoNetClustering(options =>
+                {
+                    options.Invariant = "Microsoft.Data.SqlClient";
+                    options.ConnectionString = settings.MsSqlConnectionString;
+                });
+            }
+            else if (settings.ClusteringType == OrleansGrainInterface.ClusteringType.AzureStorage)
+            {
+                siloBuilder.UseAzureStorageClustering(options => options.TableServiceClient = new(settings.AzureStorageConnectionString));
             }
             else
             {
-                siloBuilder.Configure<ClusterOptions>(options =>
-                {
-                    options.ClusterId = "my-first-cluster";
-                    options.ServiceId = "SampleApp";
-                });
-
-                siloBuilder.UseAzureStorageClustering(options => options.TableServiceClient = new(connectionString));
-                siloBuilder.AddActivityPropagation();
-                siloBuilder.ConfigureEndpoints(siloPort: 11111, gatewayPort: 10400);
+                siloBuilder.UseLocalhostClustering();
             }
         });
-
-        builder.Services.AddHostedService<RunnerService>(); // also runs the service
 
         using IHost host = builder.Build();
 

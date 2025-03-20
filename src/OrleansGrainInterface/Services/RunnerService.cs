@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Orleans;
 using OrleansGrainInterface;
 
-namespace OrleansSilo;
+namespace OrleansGrainInterface.Services;
 
 public class RunnerService : BackgroundService
 {

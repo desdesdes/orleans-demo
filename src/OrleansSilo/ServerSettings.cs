@@ -1,6 +1,10 @@
-﻿namespace OrleansSilo;
+﻿using OrleansGrainInterface;
+
+namespace OrleansSilo;
 
 class ServerSettings
 {
-    public bool UseLocalhostClustering { get; set; }
+    public ClusteringType ClusteringType { get; set; }
+    public string? AzureStorageConnectionString { get; set; }
+    public string? MsSqlConnectionString { get; set; }
 }

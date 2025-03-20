@@ -4,6 +4,6 @@ namespace OrleansGrainInterface;
 
 public interface IProfitImmovableState : IGrainWithGuidKey
 {
-    Task SetData(string name);
-    Task<string> GetData();
+    Task SetData(string? name);
+    Task<string?> GetData();
 }

@@ -3,8 +3,8 @@ using Orleans.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Orleans.Configuration;
-using OrleansSilo;
 using System.Diagnostics;
+using OrleansGrainInterface.Services;
 
 namespace OrleansClient;
 
@@ -18,8 +18,6 @@ internal class Program
             Console.ReadLine();
         }
 
-        const string connectionString = "DefaultEndpointsProtocol=https;AccountName=bvrorleansdemo;AccountKey=SjrPOPRgPrfFZQRCak9No1ddRPzkREdzEfoNhH/5DO4ovmyJ82/icSSeahuvfkP//HWCDEU71Tmp+AStneC9QQ==;EndpointSuffix=core.windows.net";
-
         var builder = Host.CreateApplicationBuilder(args);
 
         builder.Services.Configure<ClientSettings>(builder.Configuration);
@@ -27,20 +25,29 @@ internal class Program
 
         builder.UseOrleansClient(clientBuilder =>
         {
-            if (settings.UseLocalhostClustering)
+            clientBuilder.Configure<ClusterOptions>(options =>
             {
-                clientBuilder.UseLocalhostClustering();
+                options.ClusterId = "my-first-cluster";
+                options.ServiceId = "SampleApp";
+            });
+            clientBuilder.AddActivityPropagation();
+
+            if (settings.ClusteringType == OrleansGrainInterface.ClusteringType.MsSql)
+            {
+                clientBuilder.UseAdoNetClustering(options =>
+                {
+                    options.Invariant = "Microsoft.Data.SqlClient";
+                    options.ConnectionString = settings.MsSqlConnectionString;
+                });
+            }
+            else if (settings.ClusteringType == OrleansGrainInterface.ClusteringType.AzureStorage)
+            {
+                clientBuilder.UseAzureStorageClustering(options => options.TableServiceClient = new(settings.AzureStorageConnectionString));
+
             }
             else
             {
-                clientBuilder.Configure<ClusterOptions>(options =>
-                {
-                    options.ClusterId = "my-first-cluster";
-                    options.ServiceId = "SampleApp";
-                });
-
-                clientBuilder.UseAzureStorageClustering(options => options.TableServiceClient = new(connectionString));
-                clientBuilder.AddActivityPropagation();
+                clientBuilder.UseLocalhostClustering();
             }
         });
 
