@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Orleans;
-using OrleansGrainInterface;
 
 namespace OrleansGrainInterface.Services;
 

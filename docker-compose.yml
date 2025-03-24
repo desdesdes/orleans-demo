@@ -1,7 +1,6 @@
 services:
   ms-sql-server:
     image: mcr.microsoft.com/mssql/server:2022-latest
-    hostname: sqlserver1
     environment:
       MSSQL_SA_PASSWORD: "Cont@iner!123"
       ACCEPT_EULA: "Y"
@@ -12,15 +11,15 @@ services:
   orleans-client:
     image: orleans-client
     build:
-      context: ./src/OrleansClient/
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./src/OrleansClient/Dockerfile
     depends_on:
       - orleans-silo
   orleans-silo:
     image: orleans-silo
     build:
-      context: ./src/OrleansSilo/
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./src/OrleansSilo/Dockerfile
     depends_on:
       - ms-sql-server
 volumes:
