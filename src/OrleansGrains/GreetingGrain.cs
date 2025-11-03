@@ -17,7 +17,7 @@ public class GreetingGrain : Grain, IGreetingGrain
 
     public Task<string> SayHello(string name)
     {
-        return Task.FromResult($"Hello from Orleans, {name}, call: {Counter++}");
+        return Task.FromResult($"Hello from Orleans, {name}, call: {Counter++}, machine: {Environment.MachineName}");
     }
 
     public override Task OnActivateAsync(CancellationToken cancellationToken)
