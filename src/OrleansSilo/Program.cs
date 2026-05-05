@@ -27,7 +27,7 @@ internal class Program
 
             siloBuilder.Configure<GrainCollectionOptions>(options =>
             {
-                // Set the value of CollectionAge to 1 minutes for all grain
+                // Set the value of CollectionAge to 2 minutes for all grain
                 options.CollectionAge = TimeSpan.FromMinutes(2);
 
                 //// Override the value of CollectionAge to 5 minutes for MyGrainImplementation
@@ -42,14 +42,28 @@ internal class Program
                     options.Invariant = "Microsoft.Data.SqlClient";
                     options.ConnectionString = settings.MsSqlConnectionString;
                 });
+                siloBuilder.AddAdoNetGrainStorageAsDefault(options =>
+                {
+                    options.Invariant = "Microsoft.Data.SqlClient";
+                    options.ConnectionString = settings.MsSqlConnectionString;
+                });
+                siloBuilder.UseAdoNetReminderService(options =>
+                {
+                    options.Invariant = "Microsoft.Data.SqlClient";
+                    options.ConnectionString = settings.MsSqlConnectionString;
+                });
             }
             else if (settings.ClusteringType == OrleansGrainInterface.ClusteringType.AzureStorage)
             {
                 siloBuilder.UseAzureStorageClustering(options => options.TableServiceClient = new(settings.AzureStorageConnectionString));
+                siloBuilder.AddAzureTableGrainStorageAsDefault(options => options.TableServiceClient = new(settings.AzureStorageConnectionString));
+                siloBuilder.UseAzureTableReminderService(options => options.TableServiceClient = new(settings.AzureStorageConnectionString));
             }
             else
             {
                 siloBuilder.UseLocalhostClustering();
+                siloBuilder.AddMemoryGrainStorageAsDefault();
+                siloBuilder.UseInMemoryReminderService();
             }
         });
 

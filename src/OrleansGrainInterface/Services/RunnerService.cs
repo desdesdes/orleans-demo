@@ -20,19 +20,18 @@ public class RunnerService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-
-
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
-            {
-                await RunMe();
-            }
-            catch (Exception ex)
-            {
-                _log.LogError(ex, $"Error in RunnerService: {ex.Message}");
-            }
-        }
+        RunMe();
+        //while (!stoppingToken.IsCancellationRequested)
+        //{
+        //    try
+        //    {
+        //        await RunMe();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _log.LogError(ex, $"Error in RunnerService: {ex.Message}");
+        //    }
+        //}
 
         _log.LogInformation("RunnerService stopped");
     }

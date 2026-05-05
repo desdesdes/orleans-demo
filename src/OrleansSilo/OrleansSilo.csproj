@@ -11,11 +11,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.2" />
-    <PackageReference Include="Microsoft.Orleans.Clustering.AdoNet" Version="9.2.1" />
-    <PackageReference Include="Microsoft.Orleans.Clustering.AzureStorage" Version="9.2.1" />
-    <PackageReference Include="Microsoft.Orleans.Server" Version="9.2.1" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.1" />
+    <PackageReference Include="Microsoft.Orleans.Clustering.AdoNet" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Orleans.Clustering.AzureStorage" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Orleans.Persistence.AdoNet" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Orleans.Persistence.AzureStorage" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Orleans.Reminders.AdoNet" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Orleans.Reminders.AzureStorage" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Orleans.Server" Version="10.1.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
   </ItemGroup>
 
   <ItemGroup>

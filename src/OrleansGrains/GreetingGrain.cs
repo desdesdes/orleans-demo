@@ -4,9 +4,10 @@ using OrleansGrainInterface;
 
 namespace OrleansGrains;
 
-public class GreetingGrain : Grain, IGreetingGrain
+public class GreetingGrain : Grain, IGreetingGrain, IRemindable
 {
     private readonly ILogger _logger;
+    private IGrainReminder? _reminder;
 
     public GreetingGrain(ILogger<GreetingGrain> logger)
     {
@@ -20,15 +21,23 @@ public class GreetingGrain : Grain, IGreetingGrain
         return Task.FromResult($"Hello from Orleans, {name}, call: {Counter++}, machine: {Environment.MachineName}");
     }
 
-    public override Task OnActivateAsync(CancellationToken cancellationToken)
+    public override async Task OnActivateAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Grain activated: {GrainKey}", this.GetPrimaryKey());
-        return base.OnActivateAsync(cancellationToken);
+
+        _reminder = await this.RegisterOrUpdateReminder("MyReminder", TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(1));
+
+        await base.OnActivateAsync(cancellationToken);
     }
 
-    public override Task OnDeactivateAsync(DeactivationReason reason, CancellationToken cancellationToken)
+    public override async Task OnDeactivateAsync(DeactivationReason reason, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Grain deactivated: {GrainKey}, {Reason}", this.GetPrimaryKey(), reason);
-        return base.OnDeactivateAsync(reason, cancellationToken);
+        await base.OnDeactivateAsync(reason, cancellationToken);
+    }
+
+    public async Task ReceiveReminder(string reminderName, TickStatus status)
+    {
+        _logger.LogInformation("ReceiveReminder: {GrainKey}, {reminderName}, {status}", this.GetPrimaryKey(), reminderName, status);
     }
 }
