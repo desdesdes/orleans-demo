@@ -20,7 +20,9 @@ public class RunnerService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        RunMe();
+
+        await RunMe();
+
         //while (!stoppingToken.IsCancellationRequested)
         //{
         //    try
@@ -38,11 +40,19 @@ public class RunnerService : BackgroundService
 
     private async Task RunMe()
     {
-        var grain = _factory.GetGrain<IGreetingGrain>(Guid.Empty);
+        var bartGrain = _factory.GetGrain<IPerson>(1);
+        var observer = _factory.CreateObjectReference<INameChangeObserver>(new NameChangeObserver());
+        await bartGrain.RegisterForNameChange(observer);
 
-        var response = await grain.SayHello("Gutemberg");
-        Console.WriteLine($"[{DateTime.UtcNow}] - {response}");
+        var tasks = new List<Task>
+        {
+            bartGrain.ChangeName("Bart"),
+            bartGrain.ChangeName("Bart Simpson"),
+            bartGrain.ChangeName("Bart Simpson Jr."),
+            bartGrain.ChangeName("Bart Simpson III"),
+            bartGrain.ChangeName("Bart Simpson IV"),
+        };
 
-        await Task.Delay(1000);
+        await Task.WhenAll(tasks);
     }
 }
